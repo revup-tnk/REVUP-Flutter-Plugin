@@ -107,6 +107,10 @@ class AdiscopeFlutterPlugin {
     return _plugin.showLuckyEvent();
   }
 
+  Future<bool?> isLuckyEventShowing() {
+    return _plugin.isLuckyEventShowing();
+  }
+
   /// Set Lucky Event of Event AppId & PubId.
   Future<bool?> setLuckyEventAppId(String eventId, String pid) {
     return _plugin.setLuckyEventAppId(eventId, pid);
@@ -234,9 +238,13 @@ class AdiscopeListener {
   /// Register listener of LuckyEvent
   static Future<void> setupLuckyEventListener({
     Function(String)? luckyEventWebViewNavigated,
+    Function()? onLuckyEventOpened,
+    Function()? onLuckyEventClosed,
   }) {
     return RevupListener.setupLuckyEventListener(
       luckyEventWebViewNavigated: luckyEventWebViewNavigated,
+      onLuckyEventOpened: onLuckyEventOpened,
+      onLuckyEventClosed: onLuckyEventClosed,
     );
   }
 

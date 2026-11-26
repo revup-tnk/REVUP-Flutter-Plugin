@@ -1,3 +1,32 @@
+## 1.4.0
+
+혜택(복권) 화면 제어 API 를 Flutter 에서도 쓸 수 있게 한 릴리스다 (ADX2-3110). 네이티브 SDK 는 1.3.0 과 같다
+(Android `1.0.12` / iOS `~> 1.2.2`).
+
+#### 공통
+* **[추가] `isLuckyEventShowing()`** — 혜택 화면이 열려 있으면 `true`
+* **[추가] `RevupListener.setupLuckyEventListener` 의 `onLuckyEventOpened` / `onLuckyEventClosed`** —
+  혜택 화면의 열림·닫힘. 닫힘은 닫힌 경로와 관계없이 화면당 1회, 열린 상태에서 다시 `showLuckyEvent` 를 부르면
+  항상 닫힘(이전 화면) → 열림(새 화면) 순서다. 기존 인자 `luckyEventWebViewNavigated` 는 그대로다
+* adiscope 호환 레이어(`AdiscopeFlutterPlugin` / `AdiscopeListener`)에도 같은 API 를 추가했다
+
+#### Android
+* **[수정] `showLuckyEvent` 가 SDK 의 화면 제어를 거치도록 변경** — 플러그인이 혜택 화면을 직접 `startActivity` 하던 것을
+  SDK 의 show 로 바꿨다. 1.3.0 까지는 Android 에서 혜택 화면이 열린 상태로 다시 호출하면 SDK 의 교체
+  (기존 화면 닫고 새로 띄우기, 연속 호출 시 마지막 요청만 반영, 광고 이어 보기)를 거치지 않았다
+* 확인 (SM-F916N, Android 실기기): 열기 → 열린 상태에서 다시 열기 → 연속 2회 호출에서
+  `onLuckyEventOpened` → `onLuckyEventClosed` → `onLuckyEventOpened` 순서, 연속 호출은 화면 1개만 남음,
+  `isLuckyEventShowing` 값 일치
+
+#### iOS
+* SDK 의 `onLuckyEventOpened` / `onLuckyEventClosed` / `isLuckyEventShowing` 을 Dart 로 연결했다.
+  iOS SDK 에는 혜택 화면을 앱에서 닫는 API 가 없다 (다른 혜택 화면으로는 `showLuckyEvent` 로 바꾼다)
+* 확인 (iPhone 17 Pro Max 시뮬레이터, iOS 26): Android 와 같은 순서 — 열기 → 열린 상태에서 다시 열기 → 연속 2회 호출에서
+  `onLuckyEventOpened` → `onLuckyEventClosed` → `onLuckyEventOpened`, `isLuckyEventShowing` 값 일치
+
+#### Example
+* 열림·닫힘 로그, `Is Lucky Event Showing`, `Show Lucky Event → 5s later Show again`(열린 상태에서 다시 호출) 버튼 추가
+
 ## 1.3.0
 
 네이티브 SDK 를 Android `1.0.12` / iOS `1.2.2` 로 올린 릴리스다. Flutter API 는 바뀌지 않았다.

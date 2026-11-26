@@ -119,6 +119,10 @@ class _MyAppState extends State<MyApp> {
     RevupListener.setupLuckyEventListener(
     luckyEventWebViewNavigated: (url) {
       pushLog("luckyEventWebViewNavigated => $url");
+    }, onLuckyEventOpened: () {
+      pushLog("onLuckyEventOpened");
+    }, onLuckyEventClosed: () {
+      pushLog("onLuckyEventClosed");
     });
 
     RevupListener.setupRewardedVideoListener(
@@ -299,6 +303,26 @@ class _MyAppState extends State<MyApp> {
     }
     if (!mounted) return;
     pushLog("showLuckyEvent => $result");
+  }
+
+  Future<void> isLuckyEventShowing() async {
+    bool result = false;
+    try {
+      result = await _revupFlutterPlugin.isLuckyEventShowing() ?? false;
+    } on PlatformException {
+      result = false;
+    }
+    if (!mounted) return;
+    pushLog("isLuckyEventShowing => $result");
+  }
+
+  /// 혜택 화면이 열린 상태에서 다시 show 하는 흐름(딥링크·푸시로 다른 혜택 화면 진입)을 재현한다.
+  /// 기대 로그: onLuckyEventOpened → (5초 뒤) onLuckyEventClosed → onLuckyEventOpened
+  Future<void> showLuckyEventThenReplace() async {
+    await showLuckyEvent();
+    await Future.delayed(const Duration(seconds: 5));
+    await isLuckyEventShowing();
+    await showLuckyEvent();
   }
 
   Future<void> setLuckyEventAppId(String eventId, String pid) async {
@@ -1225,6 +1249,20 @@ class _MyAppState extends State<MyApp> {
                         child: OutlinedButton(
                             onPressed: () { showLuckyEvent(); },
                             child: Text("Show Lucky Event")
+                        ),
+                      ),
+                      Container(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                            onPressed: () { showLuckyEventThenReplace(); },
+                            child: Text("Show Lucky Event → 5s later Show again")
+                        ),
+                      ),
+                      Container(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                            onPressed: () { isLuckyEventShowing(); },
+                            child: Text("Is Lucky Event Showing")
                         ),
                       ),
                       SizedBox( height: 20,),
