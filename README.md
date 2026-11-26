@@ -1,7 +1,7 @@
 # Revup Flutter Plugin
-[![pub package](https://img.shields.io/badge/Flutter-1.2.0-blue)](./CHANGELOG.md)
-[![Android](https://img.shields.io/badge/Android-1.0.9-blue)](https://github.com/tnkfactory/REVUP-ANDROID-SDK)
-[![iOS](https://img.shields.io/badge/iOS-1.1.11-blue)](https://github.com/revup-tnk/REVUP-iOS-SDK)
+[![pub package](https://img.shields.io/badge/Flutter-1.3.0-blue)](./CHANGELOG.md)
+[![Android](https://img.shields.io/badge/Android-1.0.12-blue)](https://github.com/tnkfactory/REVUP-ANDROID-SDK)
+[![iOS](https://img.shields.io/badge/iOS-1.2.2-blue)](https://github.com/revup-tnk/REVUP-iOS-SDK)
 
 - Flutter Minimum Version : 3.44 (Dart 3.12) — 1.2.0 부터. 그보다 낮은 Flutter 에서는 pub 이 1.1.0 을 고른다
 - Android Target API Level : 31+
@@ -14,24 +14,25 @@
 
 | Ad Network          | Android Version | iOS Version |
 |---------------------|-----------------|-------------|
-| AdMob               | 23.5.0          | 12.2.0      |
-| Amazon              | 9.10.4          | 5.1.0       |
-| AppLovin            | 13.0.1          | 13.1.0      |
-| BidMachine          | 3.0.1           | 3.2.1       |
-| Chartboost          | 9.8.2           | 9.8.1       |
-| DT Exchange         | 8.3.5           | 8.3.5       |
-| InMobi              | 10.7.8          | 10.8.2      |
-| Ironsource          | 8.7.0           | 없음         |
-| Liftoff(Vungle)     | 7.4.2           | 7.4.4       |
-| Meta(Fan)           | 6.18.0          | 6.17.1      |
-| Mintegral(Mobvista) | 16.9.41         | 7.7.7       |
-| Moloco              | 3.6.1           | 3.7.2       |
-| Ogury               | 5.8.0           | 5.0.2       |
-| Pangle              | 6.5.0.4         | 6.5.0.9     |
-| Smaato              | 22.7.1          | 없음         |
-| Unity Ads           | 4.13.2          | 4.14.0      |
-| Verve               | 3.3.0           | 없음         |
-| Yandex              | 7.9.0           | 없음         |
+| AdMob               | 25.5.0          | 13.11.0     |
+| AppLovin            | 13.6.4          | 13.6.4      |
+| BidMachine          | 3.8.0           | 3.8.2       |
+| Bigo                | 6.1.0           | 6.1.0       |
+| Chartboost          | 9.14.1          | 9.14.2      |
+| DT Exchange         | 8.4.7           | 8.5.0       |
+| InMobi              | 11.4.1          | 11.5.0      |
+| Ironsource          | 9.6.0           | 9.6.1.0     |
+| Liftoff(Vungle)     | 7.7.8           | 7.7.8       |
+| Line                | 3000.1.1        | 3.1.1       |
+| Meta(Fan)           | 6.22.0          | 6.22.0      |
+| Mintegral(Mobvista) | 17.1.81         | 8.1.7       |
+| Moloco              | 4.12.0          | 4.11.1      |
+| Ogury               | 6.3.1           | 5.3.1       |
+| Pangle              | 8.3.0.4         | 8.3.0.9     |
+| PubMatic            | 5.4.1           | 5.4.1       |
+| TnkPub              | 7.25.19         | 1.25        |
+| Unity Ads           | 4.20.1          | 4.21.0      |
+| Verve               | 3.9.2           | 없음          |
 
 
 </div>
@@ -76,7 +77,7 @@ flutter pub add revup_flutter_plugin
 
 #### B. Specific version Installation
 ```ruby
-flutter pub add revup_flutter_plugin:1.2.0
+flutter pub add revup_flutter_plugin:1.3.0
 ```
 - 프로젝트의 IDE루트 경로에서 터미널을 열고 위과 같이 특정 버전을 추가로 실행하여 플러그인을 설치    
 <br/><br/><br/>
@@ -138,7 +139,7 @@ android {
 }
 dependencies {
     // BOM 으로 연동하면 어댑터 버전을 개별로 명시할 필요가 없다
-    implementation platform('com.tnkfactory.revup:revup-bom:1.0.9')
+    implementation platform('com.tnkfactory.revup:revup-bom:1.0.12')
 
     implementation 'com.tnkfactory.revup:revupCore'
     implementation 'com.tnkfactory.revup:revupAndroid'
@@ -165,7 +166,7 @@ android {
     }
 }
 dependencies {
-    implementation(platform("com.tnkfactory.revup:revup-bom:1.0.9"))
+    implementation(platform("com.tnkfactory.revup:revup-bom:1.0.12"))
 
     implementation("com.tnkfactory.revup:revupCore")
     implementation("com.tnkfactory.revup:revupAndroid")
@@ -203,32 +204,33 @@ target 'Runner' do
 
   # REVUP 은 단일 pod + subspec 구조다. 필요한 subspec 만 골라 추가한다.
   # (umbrella 인 pod 'REVUP' 를 쓰면 default_subspecs 로 모든 광고 네트워크가 딸려온다)
-  pod 'REVUP/Core', '1.1.11'
-  pod 'REVUP/LuckyEvent', '1.1.11'
-  pod 'REVUP/AdManager', '1.1.11'
-  pod 'REVUP/AdMob', '1.1.11'
-  pod 'REVUP/ChartBoost', '1.1.11'
-  pod 'REVUP/Pangle', '1.1.11'
-  pod 'REVUP/Vungle', '1.1.11'
-  pod 'REVUP/TnkPub', '1.1.11'
-  pod 'REVUP/Max', '1.1.11'
-  pod 'REVUP/MaxMediaAdManager', '1.1.11'
-  pod 'REVUP/MaxMediaAdMob', '1.1.11'
-  pod 'REVUP/MaxMediaBidMachine', '1.1.11'
-  pod 'REVUP/MaxMediaBigo', '1.1.11'
-  pod 'REVUP/MaxMediaChartBoost', '1.1.11'
-  pod 'REVUP/MaxMediaDTExchange', '1.1.11'
-  pod 'REVUP/MaxMediaFan', '1.1.11'
-  pod 'REVUP/MaxMediaInMobi', '1.1.11'
-  pod 'REVUP/MaxMediaIronSource', '1.1.11'
-  pod 'REVUP/MaxMediaLine', '1.1.11'
-  pod 'REVUP/MaxMediaMobVista', '1.1.11'
-  pod 'REVUP/MaxMediaMoloco', '1.1.11'
-  pod 'REVUP/MaxMediaOgury', '1.1.11'
-  pod 'REVUP/MaxMediaPangle', '1.1.11'
-  pod 'REVUP/MaxMediaPubMatic', '1.1.11'
-  pod 'REVUP/MaxMediaUnityAds', '1.1.11'
-  pod 'REVUP/MaxMediaVungle', '1.1.11'
+  pod 'REVUP/Core', '1.2.2'
+  pod 'REVUP/LuckyEvent', '1.2.2'
+  pod 'REVUP/AdManager', '1.2.2'
+  pod 'REVUP/AdMob', '1.2.2'
+  pod 'REVUP/ChartBoost', '1.2.2'
+  pod 'REVUP/MobVista', '1.2.2'
+  pod 'REVUP/Pangle', '1.2.2'
+  pod 'REVUP/Vungle', '1.2.2'
+  pod 'REVUP/TnkPub', '1.2.2'
+  pod 'REVUP/Max', '1.2.2'
+  pod 'REVUP/MaxMediaAdManager', '1.2.2'
+  pod 'REVUP/MaxMediaAdMob', '1.2.2'
+  pod 'REVUP/MaxMediaBidMachine', '1.2.2'
+  pod 'REVUP/MaxMediaBigo', '1.2.2'
+  pod 'REVUP/MaxMediaChartBoost', '1.2.2'
+  pod 'REVUP/MaxMediaDTExchange', '1.2.2'
+  pod 'REVUP/MaxMediaFan', '1.2.2'
+  pod 'REVUP/MaxMediaInMobi', '1.2.2'
+  pod 'REVUP/MaxMediaIronSource', '1.2.2'
+  pod 'REVUP/MaxMediaLine', '1.2.2'
+  pod 'REVUP/MaxMediaMobVista', '1.2.2'
+  pod 'REVUP/MaxMediaMoloco', '1.2.2'
+  pod 'REVUP/MaxMediaOgury', '1.2.2'
+  pod 'REVUP/MaxMediaPangle', '1.2.2'
+  pod 'REVUP/MaxMediaPubMatic', '1.2.2'
+  pod 'REVUP/MaxMediaUnityAds', '1.2.2'
+  pod 'REVUP/MaxMediaVungle', '1.2.2'
 end
 
 post_install do |installer|

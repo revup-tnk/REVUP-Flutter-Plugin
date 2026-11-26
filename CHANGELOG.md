@@ -1,3 +1,38 @@
+## 1.3.0
+
+네이티브 SDK 를 Android `1.0.12` / iOS `1.2.2` 로 올린 릴리스다. Flutter API 는 바뀌지 않았다.
+
+#### 공통
+* **복권(LuckyEvent) 화면을 바꾼 뒤에도 보던 광고를 이어서 보고 보상받을 수 있다** (Android 1.0.12 · iOS 1.2.2)
+  * 복권 화면에서 광고를 보던 중 새 복권 화면이 열리면, 보던 광고가 새 화면 뒤에 남을 수 있다.
+    새 화면이 같은 종류(전면/보상형) 광고를 요청하면 남아 있던 광고를 앞으로 가져와 이어서 보여 주고,
+    끝까지 보면 새 화면에서 보상이 지급된다
+  * 이 경우 광고 하나에 시작·종료 알림이 두 번씩 오던 문제도 고쳐, 각각 한 번씩 전달된다
+
+#### Android
+* 네이티브 SDK `1.0.9` → `1.0.12` (`revupCore` / `revupAndroid` / `revupLuckyEvent`, BOM `1.0.12`)
+  * 1.0.10 — 32비트(armeabi-v7a) 기기에서 보상형 동영상 시청 후 앱이 종료되던 문제 해결
+  * 1.0.11 — SDK 가 넣던 ProGuard keep 규칙 대폭 축소(R8 최적화 점수 개선).
+    `showWithPopup` 리워드 전면 광고 종료 문제, 복권 화면을 연 뒤 앱의 동영상·전면 광고 콜백이 오지 않던 문제 해결.
+    이전 연동 가이드의 `-keep class com.tnkfactory.** { *; }` 가 앱 규칙에 있다면 지워도 된다
+  * 1.0.12 — 위 공통 항목
+* 어댑터는 BOM `1.0.12` 로 받는다 (네트워크 SDK 버전은 1.0.11 과 같다)
+
+#### iOS
+* 네이티브 SDK `~> 1.1.11` → `~> 1.2.2` (상한 1.3.0 미만)
+  * 1.1.12 — `showLuckyEvent` 가 실행 여부(Bool)를 돌려준다 (네이티브 API. 플러그인 동작은 같다)
+  * 1.2.0 — 보상형·전면 로직 개선, 워터폴 네트워크 Mintegral(MobVista) 추가(`REVUP/MobVista`), 네트워크 SDK 버전 업
+  * 1.2.1 — iPhone Duo 호환, Xcode 27 대응, 버그 수정
+  * 1.2.2 — 위 공통 항목, LuckyEvent 버그 수정
+* iOS SDK 의 CocoaPods 배포는 1.2.2 가 마지막이다
+
+#### 문서
+* README — 배지·설치 예시·BOM·Podfile 버전을 1.3.0 / Android 1.0.12 / iOS 1.2.2 로 갱신,
+  Podfile 예시에 `REVUP/MobVista` 추가, 네트워크 버전 표를 Android·iOS 공개 가이드 기준으로 갱신
+
+#### Example
+* Android BOM `1.0.12`, iOS Podfile `1.2.2` + `REVUP/MobVista`
+
 ## 1.2.0
 
 #### 공통
