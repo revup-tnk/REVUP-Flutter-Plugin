@@ -91,6 +91,10 @@ abstract class RevupFlutterPluginPlatform extends PlatformInterface {
     throw UnimplementedError('showLuckyEvent() has not been implemented.');
   }
 
+  Future<bool?> isLuckyEventShowing() {
+    throw UnimplementedError('isLuckyEventShowing() has not been implemented.');
+  }
+
   Future<bool?> setLuckyEventAppId(String eventId, String pid) {
     throw UnimplementedError('setLuckyEventAppId() has not been implemented.');
   }

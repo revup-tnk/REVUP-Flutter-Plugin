@@ -134,6 +134,9 @@ class MockRevupFlutterPluginPlatform
   }
 
   @override
+  Future<bool?> isLuckyEventShowing() => Future.value(true);
+
+  @override
   Future<bool?> setLuckyEventAppId(String eventId, String pid) {
     throw UnimplementedError();
   }

@@ -136,6 +136,12 @@ class MethodChannelRevupFlutterPlugin extends RevupFlutterPluginPlatform {
   }
 
   @override
+  Future<bool?> isLuckyEventShowing() async {
+    final result = await methodChannel.invokeMethod<bool>('isLuckyEventShowing');
+    return result;
+  }
+
+  @override
   Future<bool?> setLuckyEventAppId(String eventId, String pid) async {
     final result = await methodChannel.invokeMethod<bool>('setLuckyEventAppId', <String, dynamic>{
       "appId": eventId,

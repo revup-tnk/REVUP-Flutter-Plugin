@@ -1,5 +1,5 @@
 # Revup Flutter Plugin
-[![pub package](https://img.shields.io/badge/Flutter-1.3.0-blue)](./CHANGELOG.md)
+[![pub package](https://img.shields.io/badge/Flutter-1.4.0-blue)](./CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-1.0.12-blue)](https://github.com/tnkfactory/REVUP-ANDROID-SDK)
 [![iOS](https://img.shields.io/badge/iOS-1.2.2-blue)](https://github.com/revup-tnk/REVUP-iOS-SDK)
 
@@ -77,7 +77,7 @@ flutter pub add revup_flutter_plugin
 
 #### B. Specific version Installation
 ```ruby
-flutter pub add revup_flutter_plugin:1.3.0
+flutter pub add revup_flutter_plugin:1.4.0
 ```
 - 프로젝트의 IDE루트 경로에서 터미널을 열고 위과 같이 특정 버전을 추가로 실행하여 플러그인을 설치    
 <br/><br/><br/>
@@ -432,6 +432,20 @@ Future<void> showLuckyEvent() async {
     bool result = await _revupFlutterPlugin.showLuckyEvent() ?? false;
 }
 ```
+- 혜택(복권) 화면이 이미 열려 있어도 앱에서 먼저 닫을 필요가 없습니다. 다른 이벤트로(같은 이벤트 포함)
+  `setLuckyEventAppId` 후 `showLuckyEvent` 를 호출하면 SDK 가 기존 화면을 닫고 새 화면을 띄웁니다
+  (푸시·딥링크로 다른 혜택 화면에 진입하는 경우)
+- 짧은 시간에 여러 번 호출하면 마지막 요청만 반영됩니다
+- 광고를 보던 중 화면이 바뀌면, 새 화면에서 같은 종류의 광고 버튼을 눌렀을 때 보던 광고가 이어서 재생되고
+  새 화면에서 보상이 지급됩니다. 일부 광고 네트워크는 화면이 가려질 때 광고를 스스로 종료하며, 이 경우에는 새 광고가 재생됩니다
+- 앱에서 혜택 화면을 직접 닫지(Activity finish / dismiss) 마세요. SDK 내부 상태가 맞지 않게 됩니다
+<br/>
+
+#### C-1. 열림 여부 확인 (1.4.0 부터)
+```dart
+bool isShowing = await _revupFlutterPlugin.isLuckyEventShowing() ?? false;
+```
+- 혜택(복권) 화면이 열려 있으면 `true`. 화면 교체에는 필요 없고, 앱이 상태를 알아야 할 때 사용합니다
 <br/>
 
 #### D. 부가 옵션
@@ -460,9 +474,18 @@ RevupListener.setupLuckyEventListener(
     luckyEventWebViewNavigated: (url) {
         // 이벤트 웹뷰에서 발생한 scheme URL 수신
     },
+    onLuckyEventOpened: () {
+        // 혜택(복권) 화면이 열림 (1.4.0 부터)
+    },
+    onLuckyEventClosed: () {
+        // 혜택(복권) 화면이 닫힘 (1.4.0 부터)
+    },
 );
 ```
-- 이벤트 웹뷰에서 발생하는 Scheme URL 을 전달받아 매체가 직접 처리할 때 사용
+- `luckyEventWebViewNavigated` — 이벤트 웹뷰에서 발생하는 Scheme URL 을 전달받아 매체가 직접 처리할 때 사용
+- `onLuckyEventOpened` / `onLuckyEventClosed` — 혜택 화면의 열림·닫힘. 닫힘은 닫기 버튼, 뒤로 가기, 화면 교체 등
+  닫힌 경로와 관계없이 화면 하나당 1회 호출됩니다
+- 열린 상태에서 다시 `showLuckyEvent` 를 호출하면 순서는 항상 `onLuckyEventClosed`(이전 화면) → `onLuckyEventOpened`(새 화면) 입니다
 <br/><br/><br/>
 
 ### 6. RewardedVideo

@@ -88,8 +88,20 @@ class RevupFlutterPlugin {
   }
 
   /// Show Lucky Event.
+  ///
+  /// 혜택(복권) 화면이 이미 열려 있으면 SDK 가 기존 화면을 닫고 새 화면을 띄운다
+  /// (같은 이벤트 포함). 앱에서 먼저 닫을 필요가 없다.
   Future<bool?> showLuckyEvent() {
     return RevupFlutterPluginPlatform.instance.showLuckyEvent();
+  }
+
+  /// 혜택(복권) 화면이 열려 있으면 true.
+  ///
+  /// 화면 교체에는 필요 없다. 앱이 열림 여부를 알아야 할 때 쓴다.
+  /// 열림·닫힘 시점은 [RevupListener.setupLuckyEventListener] 의
+  /// `onLuckyEventOpened` / `onLuckyEventClosed` 로 받는다.
+  Future<bool?> isLuckyEventShowing() {
+    return RevupFlutterPluginPlatform.instance.isLuckyEventShowing();
   }
 
   /// Set Lucky Event of Event AppId & PubId.
@@ -237,14 +249,32 @@ class RevupListener {
       const MethodChannel('revupRewardedInterstitialListener');
 
   /// Register listener of LuckyEvent
+  ///
+  /// - [onLuckyEventOpened] 혜택(복권) 화면이 열렸을 때
+  /// - [onLuckyEventClosed] 혜택(복권) 화면이 닫혔을 때. 닫기 버튼, 뒤로 가기, 화면 교체 등
+  ///   닫힌 경로와 관계없이 화면 하나당 1회 호출된다
+  /// - 열린 상태에서 다시 [RevupFlutterPlugin.showLuckyEvent] 를 부르면 순서는 항상
+  ///   onLuckyEventClosed(이전 화면) → onLuckyEventOpened(새 화면) 이다
   static Future<void> setupLuckyEventListener({
-    Function(String)? luckyEventWebViewNavigated
+    Function(String)? luckyEventWebViewNavigated,
+    Function()? onLuckyEventOpened,
+    Function()? onLuckyEventClosed,
   }) async {
     listenerLuckyEventChannel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'luckyEventWebViewNavigated':
           if (luckyEventWebViewNavigated != null) {
             luckyEventWebViewNavigated(call.arguments as String);
+          }
+          break;
+        case 'onLuckyEventOpened':
+          if (onLuckyEventOpened != null) {
+            onLuckyEventOpened();
+          }
+          break;
+        case 'onLuckyEventClosed':
+          if (onLuckyEventClosed != null) {
+            onLuckyEventClosed();
           }
           break;
         default:

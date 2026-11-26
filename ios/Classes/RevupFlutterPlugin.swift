@@ -142,8 +142,11 @@ public class RevupFlutterPlugin: NSObject, FlutterPlugin, REVUPDelegate {
         }
       }
       result(false)
+    case "isLuckyEventShowing":
+      result(REVUPInterface.sharedInstance()?.isLuckyEventShowing() ?? false)
     case "showLuckyEvent":
       if let revupSDK = REVUPInterface.sharedInstance() {
+        // 열림·닫힘(onLuckyEventOpened / onLuckyEventClosed)은 메인 delegate 로 온다
         revupSDK.setMainDelegate(self)
         revupSDK.showLuckyEvent()
         result(true)
@@ -407,6 +410,18 @@ public class RevupFlutterPlugin: NSObject, FlutterPlugin, REVUPDelegate {
   public func onResponsedUnitStatus(_ status: REVUPUnitStatus!) {
     let result = ["live": status.live, "active": status.active]
     _revupResult?(result)
+  }
+
+  // 혜택(복권) 화면 열림·닫힘. 닫힘은 닫힌 경로와 관계없이 화면당 1회이고,
+  // 열린 상태에서 다시 show 하면 순서는 항상 닫힘(이전 화면) → 열림(새 화면)이다.
+  public func onLuckyEventOpened() {
+    let channel = FlutterMethodChannel(name: "revupLuckyEventListener", binaryMessenger: _revupRegistrar!.messenger())
+    channel.invokeMethod("onLuckyEventOpened", arguments: nil)
+  }
+
+  public func onLuckyEventClosed() {
+    let channel = FlutterMethodChannel(name: "revupLuckyEventListener", binaryMessenger: _revupRegistrar!.messenger())
+    channel.invokeMethod("onLuckyEventClosed", arguments: nil)
   }
 
   public func luckyEventWebViewNavigated(_ url: URL, vc: UIViewController) {

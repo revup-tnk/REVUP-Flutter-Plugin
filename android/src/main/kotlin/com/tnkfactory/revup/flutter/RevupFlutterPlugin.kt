@@ -1,7 +1,6 @@
 package com.tnkfactory.revup.flutter
 
 import android.app.Activity
-import android.content.Intent
 import com.tnkfactory.revup.RevupError
 import com.tnkfactory.revup.RevupSdk
 import com.tnkfactory.revup.core.Revup
@@ -17,6 +16,7 @@ import com.tnkfactory.revup.rewardedinterstitial.RewardedInterstitialAd
 import com.tnkfactory.revup.rewardedinterstitial.RewardedInterstitialAdShowListener
 import com.tnkfactory.revup.luckyevent.LuckyEventTheme
 import com.tnkfactory.revup.luckyevent.RevupLuckyEvent
+import com.tnkfactory.revup.luckyevent.RevupLuckyEventStateListener
 import com.tnkfactory.revup.luckyevent.tnk.TnkEventActivity
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -51,6 +51,17 @@ class RevupFlutterPlugin: FlutterPlugin, MethodCallHandler, ActivityAware, Revup
     channel = MethodChannel(flutterPluginBinding.binaryMessenger, "revup_flutter_plugin")
     channel.setMethodCallHandler(this)
     flutterPlugin = flutterPluginBinding
+    // 혜택(복권) 화면 열림·닫힘을 Dart 의 RevupListener.setupLuckyEventListener 로 전달한다.
+    // SDK 는 메인 스레드에서 호출하고, 닫힘은 닫힌 경로와 관계없이 화면당 1회다.
+    val messenger = flutterPluginBinding.binaryMessenger
+    RevupLuckyEvent.setStateListener(object : RevupLuckyEventStateListener {
+      override fun onLuckyEventOpened() {
+        MethodChannel(messenger, "revupLuckyEventListener").invokeMethod("onLuckyEventOpened", null)
+      }
+      override fun onLuckyEventClosed() {
+        MethodChannel(messenger, "revupLuckyEventListener").invokeMethod("onLuckyEventClosed", null)
+      }
+    })
   }
 
   override fun onMethodCall(call: MethodCall, result: Result) {
@@ -275,17 +286,13 @@ class RevupFlutterPlugin: FlutterPlugin, MethodCallHandler, ActivityAware, Revup
       if (mChildYN.isNotEmpty()) {
         builder = builder.setChildYn(mChildYN)
       }
-      // TnkEventActivity 는 launchMode="singleTop" 이라 이미 최상단에 떠 있으면
-      // 새 인스턴스 대신 onNewIntent() 로 전달되고, SDK 가 그 Intent 의 URL 을 다시 로드한다.
-      // (복권 화면 안에서 다른 복권 이벤트를 여는 흐름)
-      // 따로 태스크 플래그를 줄 필요는 없다.
-      builder.makeUrl(mActivity) { url ->
-        val intent = Intent(mActivity, TnkEventActivity::class.java)
-        intent.putExtra(TnkEventActivity.EVENT_URL, url)
-
-        mActivity.startActivity(intent)
-      }
+      // SDK 의 show 로 띄운다. 화면을 직접 startActivity 하면 SDK 의 화면 제어를 거치지 않는다.
+      // show 는 이미 열려 있으면(같은 이벤트 포함) 기존 화면과 그 위 광고를 닫고 닫힘 통지 뒤 새로 띄우고,
+      // 연속 호출은 마지막 요청만 반영하며, 열림·닫힘 콜백과 광고 이어 보기(ADX2-3110)를 처리한다.
+      builder.show(mActivity)
       result.success(true)
+    } else if (call.method == "isLuckyEventShowing") {
+      result.success(RevupLuckyEvent.isLuckyEventShowing())
     } else if (call.method == "setLuckyEventUseSafeAreaWebView") {
       mLuckyEventUseSafeArea = call.argument("useSafeArea") as? Boolean ?: false
       result.success(true)
@@ -456,6 +463,7 @@ class RevupFlutterPlugin: FlutterPlugin, MethodCallHandler, ActivityAware, Revup
 
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     channel.setMethodCallHandler(null)
+    RevupLuckyEvent.setStateListener(null)
   }
 
   override fun onAttachedToActivity(binding: ActivityPluginBinding) {
